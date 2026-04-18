@@ -7,12 +7,14 @@ View more on my tutorial page: https://morvanzhou.github.io/tutorials/
 
 Using:
 tensorflow 1.0
-gym 0.8.0
+gymnasium 0.26.3
 """
+
+from random import seed
 
 import tensorflow as tf
 import numpy as np
-import gym
+import gymnasium as gym
 import time
 
 
@@ -193,7 +195,7 @@ class Memory(object):
         return self.data[indices, :]
 
 
-env = gym.make(ENV_NAME)
+env = gym.make(ENV_NAME, render_mode='human')
 env = env.unwrapped
 env.seed(1)
 
@@ -229,7 +231,7 @@ var = 3  # control exploration
 
 t1 = time.time()
 for i in range(MAX_EPISODES):
-    s = env.reset()
+    s, info = env.reset(seed=1)
     ep_reward = 0
 
     for j in range(MAX_EP_STEPS):
@@ -240,7 +242,8 @@ for i in range(MAX_EPISODES):
         # Add exploration noise
         a = actor.choose_action(s)
         a = np.clip(np.random.normal(a, var), -2, 2)    # add randomness to action selection for exploration
-        s_, r, done, info = env.step(a)
+        s_, r, terminated, truncated, info = env.step(a)
+        done = terminated or truncated
 
         M.store_transition(s, a, r / 10, s_)
 

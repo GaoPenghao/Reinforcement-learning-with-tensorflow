@@ -3,11 +3,11 @@ Deep Q network,
 
 Using:
 Tensorflow: 1.0
-gym: 0.8.0
+gymnasium: 0.26.3
 """
 
 
-import gym
+import gymnasium as gym
 from RL_brain import DeepQNetwork
 
 env = gym.make('MountainCar-v0')
@@ -27,14 +27,15 @@ total_steps = 0
 
 for i_episode in range(10):
 
-    observation = env.reset()
+    observation, info = env.reset(seed=21)
     ep_r = 0
     while True:
         env.render()
 
         action = RL.choose_action(observation)
 
-        observation_, reward, done, info = env.step(action)
+        observation_, reward, terminated, truncated, info = env.step(action)
+        done = terminated or truncated
 
         position, velocity = observation_
 

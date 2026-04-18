@@ -12,7 +12,7 @@ gym 0.8.0
 
 import numpy as np
 import tensorflow as tf
-import gym
+import gymnasium as gym
 
 np.random.seed(2)
 tf.set_random_seed(2)  # reproducible
@@ -27,8 +27,7 @@ GAMMA = 0.9     # reward discount in TD error
 LR_A = 0.001    # learning rate for actor
 LR_C = 0.01     # learning rate for critic
 
-env = gym.make('CartPole-v0')
-env.seed(1)  # reproducible
+env = gym.make('CartPole-v1')
 env = env.unwrapped
 
 N_F = env.observation_space.shape[0]
@@ -136,7 +135,7 @@ if OUTPUT_GRAPH:
     tf.summary.FileWriter("logs/", sess.graph)
 
 for i_episode in range(MAX_EPISODE):
-    s = env.reset()
+    s, info = env.reset(seed=1)
     t = 0
     track_r = []
     while True:
@@ -144,7 +143,8 @@ for i_episode in range(MAX_EPISODE):
 
         a = actor.choose_action(s)
 
-        s_, r, done, info = env.step(a)
+        s_, r, terminated, truncated, info = env.step(a)
+        done = terminated or truncated
 
         if done: r = -20
 

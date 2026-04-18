@@ -7,10 +7,13 @@ View more on my tutorial page: https://morvanzhou.github.io/tutorials/
 
 Using:
 Tensorflow: 1.0
-gym: 0.8.0
+gymnasium: 0.26.3
 """
 
-import gym
+import os
+import matplotlib
+matplotlib.use('Agg')  # 使用无图形界面的后端，避免 Qt平台插件问题
+import gymnasium as gym
 from RL_brain import PolicyGradient
 import matplotlib.pyplot as plt
 
@@ -20,10 +23,9 @@ DISPLAY_REWARD_THRESHOLD = -2000  # renders environment if total episode reward 
 # episode: 489   reward: -1006
 # episode: 628   reward: -502
 
-RENDER = False  # rendering wastes time
+RENDER = True  # rendering wastes time
 
-env = gym.make('MountainCar-v0')
-env.seed(1)     # reproducible, general Policy gradient has high variance
+env = gym.make('MountainCar-v0', render_mode='human')
 env = env.unwrapped
 
 print(env.action_space)
@@ -39,16 +41,17 @@ RL = PolicyGradient(
     # output_graph=True,
 )
 
-for i_episode in range(1000):
+for i_episode in range(10):
 
-    observation = env.reset()
+    observation, info = env.reset(seed=1)
 
     while True:
         if RENDER: env.render()
 
         action = RL.choose_action(observation)
 
-        observation_, reward, done, info = env.step(action)     # reward = -1 in all cases
+        observation_, reward, terminated, truncated, info = env.step(action)
+        done = terminated or truncated
 
         RL.store_transition(observation, action, reward)
 
@@ -69,7 +72,9 @@ for i_episode in range(1000):
                 plt.plot(vt)  # plot the episode vt
                 plt.xlabel('episode steps')
                 plt.ylabel('normalized state-action value')
-                plt.show()
+                script_dir = os.path.dirname(os.path.abspath(__file__))
+                plt.savefig(os.path.join(script_dir, 'mountaincar_learning.png'))
+                plt.close()
 
             break
 

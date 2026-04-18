@@ -14,12 +14,14 @@ import multiprocessing
 import threading
 import tensorflow as tf
 import numpy as np
-import gym
+import gymnasium as gym
 import os
 import shutil
+import matplotlib
+matplotlib.use('Agg')  # 使用无图形界面的后端，避免 Qt 平台插件问题
 import matplotlib.pyplot as plt
 
-GAME = 'Pendulum-v0'
+GAME = 'Pendulum-v1'
 OUTPUT_GRAPH = True
 LOG_DIR = './log'
 N_WORKERS = multiprocessing.cpu_count()
@@ -121,13 +123,13 @@ class Worker(object):
         total_step = 1
         buffer_s, buffer_a, buffer_r = [], [], []
         while not COORD.should_stop() and GLOBAL_EP < MAX_GLOBAL_EP:
-            s = self.env.reset()
+            s, info = self.env.reset(seed=1)
             ep_r = 0
             for ep_t in range(MAX_EP_STEP):
                 # if self.name == 'W_0':
                 #     self.env.render()
                 a = self.AC.choose_action(s)
-                s_, r, done, info = self.env.step(a)
+                s_, r, terminated, truncated, info = self.env.step(a)
                 done = True if ep_t == MAX_EP_STEP - 1 else False
 
                 ep_r += r
@@ -203,5 +205,6 @@ if __name__ == "__main__":
     plt.plot(np.arange(len(GLOBAL_RUNNING_R)), GLOBAL_RUNNING_R)
     plt.xlabel('step')
     plt.ylabel('Total moving reward')
-    plt.show()
+    script_dir = os.path.dirname(os.path.abspath(__file__))
+    plt.savefig(os.path.join(script_dir, 'A3C.png'))
 

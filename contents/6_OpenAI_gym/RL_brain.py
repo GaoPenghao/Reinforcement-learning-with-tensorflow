@@ -198,11 +198,16 @@ class DeepQNetwork:
         self.learn_step_counter += 1
 
     def plot_cost(self):
+        import os
+        import matplotlib
+        matplotlib.use('Agg')  # 使用无图形界面的后端，避免 Qt平台插件问题
         import matplotlib.pyplot as plt
         plt.plot(np.arange(len(self.cost_his)), self.cost_his)
         plt.ylabel('Cost')
         plt.xlabel('training steps')
-        plt.show()
+        script_dir = os.path.dirname(os.path.abspath(__file__))
+        plt.savefig(os.path.join(script_dir, 'dqn_cost.png'))
+        plt.close()
 
 
 

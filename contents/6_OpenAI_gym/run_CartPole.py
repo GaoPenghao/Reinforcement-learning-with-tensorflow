@@ -3,14 +3,14 @@ Deep Q network,
 
 Using:
 Tensorflow: 1.0
-gym: 0.7.3
+gymnasium: 0.26.3
 """
 
 
-import gym
+import gymnasium as gym
 from RL_brain import DeepQNetwork
 
-env = gym.make('CartPole-v0')
+env = gym.make('CartPole-v1')
 env = env.unwrapped
 
 print(env.action_space)
@@ -29,14 +29,15 @@ total_steps = 0
 
 for i_episode in range(100):
 
-    observation = env.reset()
+    observation, info = env.reset(seed=1)
     ep_r = 0
     while True:
         env.render()
 
         action = RL.choose_action(observation)
 
-        observation_, reward, done, info = env.step(action)
+        observation_, reward, terminated, truncated, info = env.step(action)
+        done = terminated or truncated
 
         # the smaller theta and closer to center the better
         x, x_dot, theta, theta_dot = observation_

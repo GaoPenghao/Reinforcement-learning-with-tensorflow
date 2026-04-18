@@ -7,18 +7,20 @@ View more on my tutorial page: https://morvanzhou.github.io/tutorials/
 
 Using:
 Tensorflow: 1.0
-gym: 0.8.0
+gymnasium: 0.26.3
 """
 
-import gym
+import os
+import gymnasium as gym
 from RL_brain import PolicyGradient
+import matplotlib
+matplotlib.use('Agg')  # 使用无图形界面的后端，避免 Qt平台插件问题
 import matplotlib.pyplot as plt
 
 DISPLAY_REWARD_THRESHOLD = 400  # renders environment if total episode reward is greater then this threshold
-RENDER = False  # rendering wastes time
+RENDER = True  # rendering wastes time
 
-env = gym.make('CartPole-v0')
-env.seed(1)     # reproducible, general Policy gradient has high variance
+env = gym.make('CartPole-v1', render_mode='human')
 env = env.unwrapped
 
 print(env.action_space)
@@ -36,14 +38,15 @@ RL = PolicyGradient(
 
 for i_episode in range(3000):
 
-    observation = env.reset()
+    observation, info = env.reset(seed=1)
 
     while True:
         if RENDER: env.render()
 
         action = RL.choose_action(observation)
 
-        observation_, reward, done, info = env.step(action)
+        observation_, reward, terminated, truncated, info = env.step(action)
+        done = terminated or truncated
 
         RL.store_transition(observation, action, reward)
 
@@ -63,7 +66,9 @@ for i_episode in range(3000):
                 plt.plot(vt)    # plot the episode vt
                 plt.xlabel('episode steps')
                 plt.ylabel('normalized state-action value')
-                plt.show()
+                script_dir = os.path.dirname(os.path.abspath(__file__))
+                plt.savefig(os.path.join(script_dir, 'cartpole_learning.png'))
+                plt.close()
             break
 
         observation = observation_

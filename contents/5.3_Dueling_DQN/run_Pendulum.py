@@ -5,20 +5,21 @@ View more on my tutorial page: https://morvanzhou.github.io/tutorials/
 
 Using:
 Tensorflow: 1.0
-gym: 0.8.0
+gymnasium: 0.26.3
 """
 
-
-import gym
+import os
+import matplotlib
+matplotlib.use('Agg')  # 使用无图形界面的后端，避免 Qt
+import gymnasium as gym
 from RL_brain import DuelingDQN
 import numpy as np
 import matplotlib.pyplot as plt
 import tensorflow as tf
 
 
-env = gym.make('Pendulum-v0')
+env = gym.make('Pendulum-v1')
 env = env.unwrapped
-env.seed(1)
 MEMORY_SIZE = 3000
 ACTION_SPACE = 25
 
@@ -39,14 +40,15 @@ sess.run(tf.global_variables_initializer())
 def train(RL):
     acc_r = [0]
     total_steps = 0
-    observation = env.reset()
+    observation, info = env.reset(seed=1)
     while True:
         # if total_steps-MEMORY_SIZE > 9000: env.render()
 
         action = RL.choose_action(observation)
 
         f_action = (action-(ACTION_SPACE-1)/2)/((ACTION_SPACE-1)/4)   # [-2 ~ 2] float actions
-        observation_, reward, done, info = env.step(np.array([f_action]))
+        observation_, reward, terminated, truncated, info = env.step(np.array([f_action]))
+        done = terminated or truncated
 
         reward /= 10      # normalize to a range of (-1, 0)
         acc_r.append(reward + acc_r[-1])  # accumulated reward
@@ -66,21 +68,24 @@ def train(RL):
 c_natural, r_natural = train(natural_DQN)
 c_dueling, r_dueling = train(dueling_DQN)
 
-plt.figure(1)
-plt.plot(np.array(c_natural), c='r', label='natural')
-plt.plot(np.array(c_dueling), c='b', label='dueling')
-plt.legend(loc='best')
-plt.ylabel('cost')
-plt.xlabel('training steps')
-plt.grid()
+script_dir = os.path.dirname(os.path.abspath(__file__))
+fig, axes = plt.subplots(2, 1, figsize=(8, 10))
 
-plt.figure(2)
-plt.plot(np.array(r_natural), c='r', label='natural')
-plt.plot(np.array(r_dueling), c='b', label='dueling')
-plt.legend(loc='best')
-plt.ylabel('accumulated reward')
-plt.xlabel('training steps')
-plt.grid()
+axes[0].plot(np.array(c_natural), c='r', label='natural')
+axes[0].plot(np.array(c_dueling), c='b', label='dueling')
+axes[0].legend(loc='best')
+axes[0].set_ylabel('cost')
+axes[0].set_xlabel('training steps')
+axes[0].grid()
 
-plt.show()
+axes[1].plot(np.array(r_natural), c='r', label='natural')
+axes[1].plot(np.array(r_dueling), c='b', label='dueling')
+axes[1].legend(loc='best')
+axes[1].set_ylabel('accumulated reward')
+axes[1].set_xlabel('training steps')
+axes[1].grid()
+
+plt.tight_layout()
+plt.savefig(os.path.join(script_dir, 'Pendulum_Dueling_DQN.png'))
+plt.close()
 

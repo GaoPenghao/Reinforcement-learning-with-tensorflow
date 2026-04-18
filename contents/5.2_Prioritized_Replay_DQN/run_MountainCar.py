@@ -5,11 +5,13 @@ View more on my tutorial page: https://morvanzhou.github.io/tutorials/
 
 Using:
 Tensorflow: 1.0
-gym: 0.8.0
+gymnasium: 0.26.3
 """
 
-
-import gym
+import os
+import matplotlib
+matplotlib.use('Agg')  # 使用无图形界面的后端，避免 Qt 平台插件问题
+import gymnasium as gym
 from RL_brain import DQNPrioritizedReplay
 import matplotlib.pyplot as plt
 import tensorflow as tf
@@ -17,7 +19,7 @@ import numpy as np
 
 env = gym.make('MountainCar-v0')
 env = env.unwrapped
-env.seed(21)
+# env.seed(21)
 MEMORY_SIZE = 10000
 
 sess = tf.Session()
@@ -40,13 +42,14 @@ def train(RL):
     steps = []
     episodes = []
     for i_episode in range(20):
-        observation = env.reset()
+        observation, info = env.reset(seed=21)
         while True:
             # env.render()
 
             action = RL.choose_action(observation)
 
-            observation_, reward, done, info = env.step(action)
+            observation_, reward, terminated, truncated, info = env.step(action)
+            done = terminated or truncated
 
             if done: reward = 10
 
@@ -75,6 +78,8 @@ plt.legend(loc='best')
 plt.ylabel('total training time')
 plt.xlabel('episode')
 plt.grid()
-plt.show()
+script_dir = os.path.dirname(os.path.abspath(__file__))
+plt.savefig(os.path.join(script_dir, 'MountainCar.png'))
+plt.close()
 
 

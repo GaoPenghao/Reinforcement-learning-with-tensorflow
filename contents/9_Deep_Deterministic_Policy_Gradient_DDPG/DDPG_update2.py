@@ -11,12 +11,12 @@ View more on my tutorial page: https://morvanzhou.github.io/tutorials/
 
 Using:
 tensorflow 1.0
-gym 0.8.0
+gymnasium 0.26.3
 """
 
 import tensorflow as tf
 import numpy as np
-import gym
+import gymnasium as gym
 import time
 
 
@@ -31,8 +31,8 @@ TAU = 0.01      # soft replacement
 MEMORY_CAPACITY = 10000
 BATCH_SIZE = 32
 
-RENDER = False
-ENV_NAME = 'Pendulum-v0'
+RENDER = True
+ENV_NAME = 'Pendulum-v1'
 
 
 ###############################  DDPG  ####################################
@@ -112,9 +112,8 @@ class DDPG(object):
 
 ###############################  training  ####################################
 
-env = gym.make(ENV_NAME)
+env = gym.make(ENV_NAME, render_mode='human')
 env = env.unwrapped
-env.seed(1)
 
 s_dim = env.observation_space.shape[0]
 a_dim = env.action_space.shape[0]
@@ -125,7 +124,7 @@ ddpg = DDPG(a_dim, s_dim, a_bound)
 var = 3  # control exploration
 t1 = time.time()
 for i in range(MAX_EPISODES):
-    s = env.reset()
+    s, info = env.reset(seed=1)
     ep_reward = 0
     for j in range(MAX_EP_STEPS):
         if RENDER:
@@ -134,7 +133,8 @@ for i in range(MAX_EPISODES):
         # Add exploration noise
         a = ddpg.choose_action(s)
         a = np.clip(np.random.normal(a, var), -2, 2)    # add randomness to action selection for exploration
-        s_, r, done, info = env.step(a)
+        s_, r, terminated, truncated, info = env.step(a)
+        done = terminated or truncated
 
         ddpg.store_transition(s, a, r / 10, s_)
 
